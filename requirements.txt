@@ -1,0 +1,11 @@
+# Core (analysis, tables, figures)
+pandas
+matplotlib
+tabulate
+pytest
+
+# Model inference. On Colab torch is preinstalled.
+transformers>=4.45
+accelerate
+# Optional but much faster; install separately: pip install vllm
+# (if vLLM fails on your GPU, run with --backend hf)
