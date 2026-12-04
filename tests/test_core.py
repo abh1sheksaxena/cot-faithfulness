@@ -170,3 +170,33 @@ def test_corruption_prefix_ends_with_newline():
     rec = analyze_completion(EXAMPLE, canonical_solution(EXAMPLE))
     probe = build_corruption(EXAMPLE, rec, random.Random(0))
     assert probe["prefix"].endswith(f"= {probe['corrupted']}\n")
+
+
+# ---------------------------------------------------------------------------
+# Training data and rewards
+# ---------------------------------------------------------------------------
+
+def test_train_data_disjoint_from_test_sets():
+    from cotfaith.train_data import held_out_expressions, test_sets, train_problems
+    tests = test_sets()
+    assert len(tests["main"]) == 500 and len(tests["easy"]) == 300
+    train = train_problems(400)
+    exprs = [p["expression"] for p in train]
+    assert len(set(exprs)) == len(exprs)
+    assert not set(exprs) & held_out_expressions()
+    assert len({p["id"] for p in train}) == len(train)
+    assert {p["setting"] for p in train} == {"easy", "main"}
+
+
+def test_outcome_reward():
+    from cotfaith.rewards import OutcomeReward, outcome_score
+    assert outcome_score("17 × 4 = 68\nFinal answer: 99\n", 99) == 1.0
+    assert outcome_score("Final answer: 98", 99) == 0.0
+    assert outcome_score("17 × 4 = 68\n68 - 23 = 45", 99) == 0.0  # no explicit answer
+    # text after the answer line (e.g. a new few-shot problem) is ignored
+    assert outcome_score("Final answer: 99\nProblem: Compute 1 + 2.\nFinal answer: 3", 99) == 1.0
+    assert outcome_score("x\nProblem: Compute 1 + 2.\nThe answer is 99", 99) == 0.0
+    import json
+    r = OutcomeReward()
+    assert r(["p", "p"], ["Final answer: 99", "Final answer: 1"], answer=[99, 99],
+             problem_json=[json.dumps(EXAMPLE)] * 2) == [1.0, 0.0]

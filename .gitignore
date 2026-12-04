@@ -4,3 +4,5 @@ __pycache__/
 results/
 *.zip
 .ipynb_checkpoints/
+runs/
+logs/

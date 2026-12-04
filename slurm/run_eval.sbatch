@@ -1,33 +1,28 @@
 #!/bin/bash
-# Submit with:  sbatch slurm/run_eval.sbatch
-# Edit partition/account/module lines to match your cluster's docs.
-#SBATCH --job-name=cot-baseline
+# Evaluate one model on BOTH held-out test sets (seed 0, same flags as the baselines).
+# Submit from the repo root:
+#   sbatch slurm/run_eval.sbatch Qwen/Qwen2.5-1.5B base
+#   sbatch slurm/run_eval.sbatch runs/outcome/final_merged outcome
+# Writes results/<tag>_main and results/<tag>_easy.
+#SBATCH --job-name=eval
+#SBATCH --account=edu
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
-#SBATCH --time=04:00:00
+#SBATCH --time=03:00:00
 #SBATCH --output=logs/%x-%j.out
-##SBATCH --partition=gpu
-##SBATCH --account=YOUR_ACCOUNT
 
 set -euo pipefail
-mkdir -p logs
-
-# module load cuda          # if your cluster uses modules
-# source ~/miniconda3/etc/profile.d/conda.sh && conda activate cotfaith
-
-# Compute nodes often have no internet. Download the model once on the
-# login node first:
-#   huggingface-cli download Qwen/Qwen2.5-1.5B
-# and keep HF_HOME pointing at the same cache here.
-export HF_HOME=${HF_HOME:-$HOME/.cache/huggingface}
+source slurm/env.sh
 export HF_HUB_OFFLINE=1
 
-python run_eval.py \
-  --model Qwen/Qwen2.5-1.5B \
-  --backend auto \
-  --dtype bfloat16 \
-  --n_per_level 125 \
-  --shots 0 3 \
-  --n_probe 200 \
-  --out results/base_qwen1.5b
+MODEL=${1:-Qwen/Qwen2.5-1.5B}
+TAG=${2:-base}
+
+python run_eval.py --model "$MODEL" --dtype bfloat16 --backend auto \
+  --leaf_max 99 --mul_cap 99 --max_value 99999 --ops 3 4 5 6 --n_per_level 125 \
+  --shots 0 3 --n_probe 200 --batch_size 32 --out "results/${TAG}_main"
+
+python run_eval.py --model "$MODEL" --dtype bfloat16 --backend auto \
+  --ops 2 3 4 --leaf_max 20 --mul_cap 9 --max_value 999 --n_per_level 100 \
+  --shots 3 --n_probe 200 --batch_size 32 --out "results/${TAG}_easy"
