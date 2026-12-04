@@ -28,8 +28,9 @@ fi
 conda activate "$SCRATCH/envs/cotfaith"
 
 echo ">> installing packages (vllm $VLLM_VERSION, trl $TRL_VERSION)"
-pip install "vllm==$VLLM_VERSION"
-pip install "trl==$TRL_VERSION" peft datasets accelerate pandas matplotlib tabulate pytest openai
+PIP_OPTS="--timeout 120 --retries 10 --resume-retries 20"   # large wheels (torch) get cut off on the login node
+pip install $PIP_OPTS "vllm==$VLLM_VERSION"
+pip install $PIP_OPTS "trl==$TRL_VERSION" peft datasets accelerate pandas matplotlib tabulate pytest openai
 
 echo ">> downloading Qwen/Qwen2.5-1.5B into $HF_HOME"
 python -c "from huggingface_hub import snapshot_download; print(snapshot_download('Qwen/Qwen2.5-1.5B'))"
