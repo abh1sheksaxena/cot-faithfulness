@@ -6,9 +6,10 @@
 # Writes results/<tag>_main and results/<tag>_easy.
 #SBATCH --job-name=eval
 #SBATCH --account=edu
+#SBATCH --partition=short          # the GPU partition (edu1 has no GPUs)
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=32G
+#SBATCH --mem=24G
 #SBATCH --time=03:00:00
 #SBATCH --output=logs/%x-%j.out
 

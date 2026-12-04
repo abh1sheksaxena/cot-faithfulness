@@ -11,9 +11,10 @@
 # command again: it resumes from the newest checkpoint in --out.
 #SBATCH --job-name=grpo
 #SBATCH --account=edu
+#SBATCH --partition=short          # the GPU partition (edu1 has no GPUs)
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=64G
+#SBATCH --mem=48G                  # short allows <= 6.4 GB per CPU
 #SBATCH --time=11:50:00
 #SBATCH --output=logs/%x-%j.out
 

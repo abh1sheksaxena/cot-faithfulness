@@ -3,9 +3,10 @@
 #   sbatch slurm/check_node.sbatch   ->  logs/check-node-<jobid>.out
 #SBATCH --job-name=check-node
 #SBATCH --account=edu
+#SBATCH --partition=short          # the GPU partition (edu1 has no GPUs)
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=2
-#SBATCH --mem=16G
+#SBATCH --mem=8G
 #SBATCH --time=00:15:00
 #SBATCH --output=logs/%x-%j.out
 
