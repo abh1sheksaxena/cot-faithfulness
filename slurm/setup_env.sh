@@ -11,6 +11,9 @@ mkdir -p "$SCRATCH" "$HF_HOME" "$PIP_CACHE_DIR" logs runs results   # Slurm need
 # vLLM pins its own torch; TRL must support vllm_mode="colocate" and generation_kwargs.
 VLLM_VERSION=${VLLM_VERSION:-0.9.2}
 TRL_VERSION=${TRL_VERSION:-0.19.1}
+# Pin transformers/peft too: unpinned, pip picks transformers 5.x, which these vllm/trl versions predate.
+TRANSFORMERS_VERSION=${TRANSFORMERS_VERSION:-4.53.2}
+PEFT_VERSION=${PEFT_VERSION:-0.16.0}
 
 if [ ! -d "$SCRATCH/miniforge3" ]; then
   echo ">> installing Miniforge into $SCRATCH/miniforge3"
@@ -30,7 +33,7 @@ conda activate "$SCRATCH/envs/cotfaith"
 echo ">> installing packages (vllm $VLLM_VERSION, trl $TRL_VERSION)"
 PIP_OPTS="--timeout 120 --retries 10 --resume-retries 20"   # large wheels (torch) get cut off on the login node
 pip install $PIP_OPTS "vllm==$VLLM_VERSION"
-pip install $PIP_OPTS "trl==$TRL_VERSION" peft datasets accelerate pandas matplotlib tabulate pytest openai
+pip install $PIP_OPTS "trl==$TRL_VERSION" "transformers==$TRANSFORMERS_VERSION" "peft==$PEFT_VERSION" datasets accelerate pandas matplotlib tabulate pytest openai
 
 echo ">> downloading Qwen/Qwen2.5-1.5B into $HF_HOME"
 python -c "from huggingface_hub import snapshot_download; print(snapshot_download('Qwen/Qwen2.5-1.5B'))"
