@@ -21,6 +21,7 @@
 set -euo pipefail
 source slurm/env.sh
 export HF_HUB_OFFLINE=1   # model was downloaded on the login node
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 echo "job $SLURM_JOB_ID on $(hostname): $(nvidia-smi --query-gpu=name --format=csv,noheader)"
 echo "args: $*"

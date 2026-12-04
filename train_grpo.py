@@ -44,7 +44,8 @@ def parse_args():
     p.add_argument("--max_steps", type=int, default=400)
     p.add_argument("--num_generations", type=int, default=8)
     p.add_argument("--prompts_per_step", type=int, default=8)
-    p.add_argument("--micro_batch", type=int, default=16, help="completions per forward/backward pass")
+    p.add_argument("--micro_batch", type=int, default=4,
+                   help="completions per forward/backward pass (16 OOMs on a 48 GB A6000: full-vocab logits)")
     p.add_argument("--max_completion_length", type=int, default=512)
     p.add_argument("--max_prompt_length", type=int, default=1024)
     p.add_argument("--learning_rate", type=float, default=2e-5)
@@ -82,6 +83,7 @@ def build_config(GRPOConfig, args, out):
         temperature=args.temperature,
         bf16=True,
         gradient_checkpointing=True,
+        gradient_checkpointing_kwargs={"use_reentrant": False},  # else LoRA inputs get no grad
         logging_steps=1,
         save_strategy="steps",
         save_steps=args.save_steps,
