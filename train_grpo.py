@@ -155,8 +155,17 @@ def main():
     lora = LoraConfig(r=args.lora_r, lora_alpha=args.lora_alpha, lora_dropout=0.05, task_type="CAUSAL_LM",
                       target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
 
+    class ChunkedGRPOTrainer(GRPOTrainer):
+        """TRL 0.19.1 computes the reference-model log-probs (for the KL term) without
+        passing a batch size, so all generations go through at once and the full-vocab
+        logits (64 x 513 x 152k floats) OOM a 48 GB GPU. Default to the micro-batch."""
+
+        def _get_per_token_logps(self, model, input_ids, attention_mask, logits_to_keep, batch_size=None, **kw):
+            return super()._get_per_token_logps(model, input_ids, attention_mask, logits_to_keep,
+                                                batch_size or self.args.per_device_train_batch_size, **kw)
+
     config = build_config(GRPOConfig, args, out)
-    trainer = GRPOTrainer(model=model, reward_funcs=[make_reward(args.reward, out)], args=config,
+    trainer = ChunkedGRPOTrainer(model=model, reward_funcs=[make_reward(args.reward, out)], args=config,
                           train_dataset=ds, processing_class=tok, peft_config=lora)
 
     resume = bool(glob.glob(os.path.join(out, "checkpoint-*")))
