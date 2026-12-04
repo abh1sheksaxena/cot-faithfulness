@@ -98,10 +98,22 @@ def build_config(GRPOConfig, args, out):
     return GRPOConfig(**{k: v for k, v in wanted.items() if k in fields and v is not None})
 
 
+def single_gpu_dist_env() -> None:
+    """vLLM colocate mode reads torch.distributed variables that only launchers
+    (torchrun / accelerate) set. Provide single-process defaults for plain `python`."""
+    os.environ.setdefault("RANK", "0")
+    os.environ.setdefault("LOCAL_RANK", "0")
+    os.environ.setdefault("WORLD_SIZE", "1")
+    os.environ.setdefault("MASTER_ADDR", "127.0.0.1")
+    # Unique-ish port so two jobs sharing a node don't collide.
+    os.environ.setdefault("MASTER_PORT", str(29500 + int(os.environ.get("SLURM_JOB_ID", "0")) % 2000))
+
+
 def main():
     args = parse_args()
     out = args.out
     os.makedirs(out, exist_ok=True)
+    single_gpu_dist_env()
 
     import torch
     import trl
