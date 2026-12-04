@@ -9,6 +9,8 @@ export PIP_CACHE_DIR=$SCRATCH/.cache/pip
 export XDG_CACHE_HOME=$SCRATCH/.cache          # vLLM / torch compile caches
 export TRITON_CACHE_DIR=$SCRATCH/.cache/triton
 export TOKENIZERS_PARALLELISM=false
+export TMPDIR=$SCRATCH/tmp                      # the login node's /var/tmp is small and shared (often full)
+mkdir -p "$TMPDIR"
 
 if [ -f "$SCRATCH/miniforge3/etc/profile.d/conda.sh" ]; then
   source "$SCRATCH/miniforge3/etc/profile.d/conda.sh"
