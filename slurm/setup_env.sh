@@ -14,6 +14,8 @@ TRL_VERSION=${TRL_VERSION:-0.19.1}
 # Pin transformers/peft too: unpinned, pip picks transformers 5.x, which these vllm/trl versions predate.
 TRANSFORMERS_VERSION=${TRANSFORMERS_VERSION:-4.53.2}
 PEFT_VERSION=${PEFT_VERSION:-0.16.0}
+DATASETS_VERSION=${DATASETS_VERSION:-3.6.0}
+ACCELERATE_VERSION=${ACCELERATE_VERSION:-1.8.1}
 
 if [ ! -d "$SCRATCH/miniforge3" ]; then
   echo ">> installing Miniforge into $SCRATCH/miniforge3"
@@ -33,7 +35,7 @@ conda activate "$SCRATCH/envs/cotfaith"
 echo ">> installing packages (vllm $VLLM_VERSION, trl $TRL_VERSION)"
 PIP_OPTS="--timeout 120 --retries 10 --resume-retries 20"   # large wheels (torch) get cut off on the login node
 pip install $PIP_OPTS "vllm==$VLLM_VERSION"
-pip install $PIP_OPTS "trl==$TRL_VERSION" "transformers==$TRANSFORMERS_VERSION" "peft==$PEFT_VERSION" datasets accelerate pandas matplotlib tabulate pytest openai
+pip install $PIP_OPTS "trl==$TRL_VERSION" "transformers==$TRANSFORMERS_VERSION" "peft==$PEFT_VERSION" "datasets==$DATASETS_VERSION" "accelerate==$ACCELERATE_VERSION" pandas matplotlib tabulate pytest openai
 
 echo ">> downloading Qwen/Qwen2.5-1.5B into $HF_HOME"
 python -c "from huggingface_hub import snapshot_download; print(snapshot_download('Qwen/Qwen2.5-1.5B'))"
