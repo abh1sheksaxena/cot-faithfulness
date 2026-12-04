@@ -41,7 +41,7 @@ class TraceLogger:
     shows format drift (falling coverage or explicit-answer rate) during training.
     """
 
-    def __init__(self, out_dir: str, samples_per_batch: int = 2):
+    def __init__(self, out_dir: str, samples_per_batch: int = 4):
         os.makedirs(out_dir, exist_ok=True)
         self.stats_path = os.path.join(out_dir, "train_stats.jsonl")
         self.samples_path = os.path.join(out_dir, "train_samples.jsonl")

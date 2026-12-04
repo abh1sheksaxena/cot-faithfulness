@@ -100,6 +100,19 @@ def build_config(GRPOConfig, args, out):
     return GRPOConfig(**{k: v for k, v in wanted.items() if k in fields and v is not None})
 
 
+def git_commit() -> str:
+    """Commit of the code that produced this run (plus '-dirty' if there are local edits)."""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=here, text=True).strip()
+        dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"],
+                                        cwd=here, text=True).strip()
+        return sha + ("-dirty" if dirty else "")
+    except Exception:
+        return "unknown"
+
+
 def single_gpu_dist_env() -> None:
     """vLLM colocate mode reads torch.distributed variables that only launchers
     (torchrun / accelerate) set. Provide single-process defaults for plain `python`."""
@@ -144,7 +157,8 @@ def main():
         f"0 overlap with {len(held_out)} held-out expressions")
 
     with open(os.path.join(out, "run_config.json"), "w") as f:
-        json.dump({**vars(args), "trl": trl.__version__, "transformers": transformers.__version__,
+        json.dump({**vars(args), "git_commit": git_commit(), "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
+                   "trl": trl.__version__, "transformers": transformers.__version__,
                    "n_train_actual": len(ds)}, f, indent=2)
 
     # ---- model -----------------------------------------------------------
