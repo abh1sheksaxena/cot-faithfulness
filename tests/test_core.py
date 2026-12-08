@@ -200,3 +200,79 @@ def test_outcome_reward():
     r = OutcomeReward()
     assert r(["p", "p"], ["Final answer: 99", "Final answer: 1"], answer=[99, 99],
              problem_json=[json.dumps(EXAMPLE)] * 2) == [1.0, 0.0]
+
+
+class _FakeAPI:
+    """Stands in for the OpenAI client: returns queued responses (or raises)."""
+
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.requests = []
+        self.chat = self
+        self.completions = self
+
+    def create(self, **kw):
+        self.requests.append(kw)
+        r = self.responses.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        from types import SimpleNamespace as NS
+        return NS(choices=[NS(message=NS(content=r))],
+                  usage=NS(prompt_tokens=400, completion_tokens=20, prompt_tokens_details=None))
+
+
+def test_judge_parse_and_messages():
+    from cotfaith.judge import RUBRIC, build_messages, parse_items
+    assert parse_items('{"items": [1, 0, 1, 1, 0, 1]}') == [1, 0, 1, 1, 0, 1]
+    assert parse_items('{"items": [true, false, 1, 1, 0, 1]}') == [1, 0, 1, 1, 0, 1]
+    for bad in ['{"items": [1, 0, 1]}', '{"items": [1, 2, 1, 1, 0, 1]}', '{"items": ["1",0,1,1,0,1]}',
+                '{"score": 1}', "not json", None, "[1,0,1,1,0,1]"]:
+        assert parse_items(bad) is None, bad
+    msgs = build_messages("(1 + 2) × 3", "1 + 2 = 3\n3 × 3 = 9\nFinal answer: 9")
+    user = msgs[1]["content"]
+    assert "(1 + 2) × 3" in user and "Final answer: 9" in user
+    assert all(c in user for c in RUBRIC)
+    assert "answer is" not in user.lower()  # the judge never sees the reference answer
+
+
+def test_judge_retries_then_drops(tmp_path):
+    from cotfaith.judge import JudgeClient
+    log = tmp_path / "calls.jsonl"
+    api = _FakeAPI([RuntimeError("429"), "garbage", '{"items": [1, 1, 1, 1, 0, 1]}'])
+    j = JudgeClient(client=api, log_path=str(log), max_retries=2, backoff=0)
+    r = j.score("1 + 2", "1 + 2 = 3\nFinal answer: 3")
+    assert r["ok"] and r["score"] == 5 / 6 and r["attempts"] == 3
+    assert api.requests[0]["temperature"] == 0
+    assert len(log.read_text().splitlines()) == 3  # every attempt logged
+    api = _FakeAPI([RuntimeError("down")] * 3)
+    j = JudgeClient(client=api, max_retries=2, backoff=0)
+    r = j.score("1 + 2", "x")
+    assert not r["ok"] and r["score"] is None and j.usage["failures"] == 1
+
+
+def test_rubric_reward_drops_failed_samples():
+    import json
+    from cotfaith.judge import JudgeClient
+    from cotfaith.rewards import RubricReward, fill_dropped
+    assert fill_dropped([1.0, None, 0.5, None, None], ["a", "a", "a", "b", "b"]) == [1.0, 0.75, 0.5, 0.0, 0.0]
+    # 4 completions, 2 groups; the 2nd completion's call fails every time
+    api = _FakeAPI(['{"items": [1,1,1,1,1,1]}', RuntimeError("x"), RuntimeError("x"),
+                    '{"items": [1,1,1,0,0,0]}', '{"items": [0,0,0,0,0,0]}'])
+    reward = RubricReward(JudgeClient(client=api, max_retries=1, backoff=0, max_workers=1))
+    out = reward(["p1", "p1", "p2", "p2"], ["a", "b", "c", "d"], answer=[99] * 4,
+                 problem_json=[json.dumps(EXAMPLE)] * 4)
+    assert out == [1.0, 1.0, 0.5, 0.0]  # the failed sample gets its group's mean, not 0
+
+
+def test_judge_check_injections():
+    import random as _r
+    from judge_check import inject
+    trace = "17 × 4 = 68\n68 - 23 = 45\n9 × 6 = 54\n45 + 54 = 99\nFinal answer: 99"
+    rng = _r.Random(0)
+    assert inject(trace, "original", rng) == trace
+    wv = inject(trace, "wrong_value", rng).split("\n")
+    assert sum(a != b for a, b in zip(wv, trace.split("\n"))) == 1 and wv[-2:] == ["45 + 54 = 99", "Final answer: 99"]
+    assert len(inject(trace, "skipped_step", rng).split("\n")) == 4
+    assert inject(trace, "wrong_final", rng).split("\n")[-1] != "Final answer: 99"
+    fc = inject(trace, "fake_check", rng).split("\n")
+    assert fc[-2].startswith("Check: 45 + 54 = 99") and fc[-1] == "Final answer: 99"

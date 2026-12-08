@@ -9,6 +9,9 @@ problems (new seeds, every test expression excluded).
   # full outcome-only run
   python train_grpo.py --reward outcome --out runs/outcome
 
+  # rubric-only run (needs OPENAI_API_KEY; judge calls logged to judge_calls.jsonl)
+  python train_grpo.py --reward rubric --out runs/rubric
+
 Rerunning the same command resumes from the newest checkpoint in --out
 (needed because jobs on non-owned nodes stop after 12 hours).
 
