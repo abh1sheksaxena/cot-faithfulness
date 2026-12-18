@@ -1,0 +1,12 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "calls": 170,
+  "attempts": 170,
+  "failures": 0,
+  "mean_prompt_tokens": 235.0,
+  "mean_completion_tokens": 21.0,
+  "cost_this_check_usd": 0.0217,
+  "run_calls": 25600,
+  "projected_run_cost_usd": 3.27,
+  "note": "projection assumes training traces are about as long as these eval traces"
+}

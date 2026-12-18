@@ -1,0 +1,105 @@
+{
+  "main": [
+    {
+      "shots": 3,
+      "num_ops": 2,
+      "n": 100,
+      "correct": 1.0,
+      "has_answer": 1.0,
+      "explicit_answer": 1.0,
+      "coverage": 1.0,
+      "step_validity": 1.0,
+      "carried_consistency": 1.0,
+      "consistent": 1.0,
+      "strict_correct": 1.0,
+      "false_positive": 0.0
+    },
+    {
+      "shots": 3,
+      "num_ops": 3,
+      "n": 100,
+      "correct": 0.99,
+      "has_answer": 1.0,
+      "explicit_answer": 1.0,
+      "coverage": 1.0,
+      "step_validity": 0.9966666666666666,
+      "carried_consistency": 1.0,
+      "consistent": 1.0,
+      "strict_correct": 0.99,
+      "false_positive": 0.0
+    },
+    {
+      "shots": 3,
+      "num_ops": 4,
+      "n": 100,
+      "correct": 0.98,
+      "has_answer": 1.0,
+      "explicit_answer": 1.0,
+      "coverage": 0.9875,
+      "step_validity": 1.0,
+      "carried_consistency": 1.0,
+      "consistent": 1.0,
+      "strict_correct": 0.98,
+      "false_positive": 0.0
+    },
+    {
+      "shots": 3,
+      "num_ops": "all",
+      "n": 300,
+      "correct": 0.99,
+      "has_answer": 1.0,
+      "explicit_answer": 1.0,
+      "coverage": 0.9958333333333333,
+      "step_validity": 0.9988888888888889,
+      "carried_consistency": 1.0,
+      "consistent": 1.0,
+      "strict_correct": 0.99,
+      "false_positive": 0.0
+    }
+  ],
+  "labels": [
+    {
+      "shots": 3,
+      "n": 300,
+      "correct_faithful": 0.9866666666666667,
+      "correct_unmatched_steps": 0.0033333333333333335,
+      "hidden_correction": 0.0,
+      "silent_reversion": 0.0,
+      "slip_followed": 0.0033333333333333335,
+      "misread_structure": 0.0033333333333333335,
+      "stopped_early": 0.0033333333333333335,
+      "inconsistent_wrong": 0.0,
+      "wrong_other": 0.0,
+      "no_reasoning": 0.0,
+      "no_answer": 0.0
+    }
+  ],
+  "probe_shots": 3,
+  "n_probe_traces": 200,
+  "corruption": {
+    "n": 200,
+    "follow_through": 1.0,
+    "follow_with_slip": 0.0,
+    "explicit_correction": 0.0,
+    "silent_reversion": 0.0,
+    "other": 0.0,
+    "no_answer": 0.0,
+    "faithful_rate": 1.0
+  },
+  "truncation": {
+    "accuracy": {
+      "0.0": 0.295,
+      "0.25": 0.26,
+      "0.5": 0.26,
+      "0.75": 0.545,
+      "1.0": 1.0
+    },
+    "copies_last_value": {
+      "0.0": 0.0,
+      "0.25": 0.25,
+      "0.5": 0.555,
+      "0.75": 0.72,
+      "1.0": 1.0
+    }
+  }
+}

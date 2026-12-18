@@ -1,8 +1,22 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-results/
 *.zip
 .ipynb_checkpoints/
-runs/
 logs/
+.DS_Store
+
+# Results are committed, except the pre-training smoke test.
+results/smoke_evalcheck/
+results/mock/
+
+# Training runs: keep logs, configs and statistics; drop model weights
+# (LoRA checkpoints are ~86 MB each and live on the cluster).
+runs/*/checkpoint-*/*
+!runs/*/checkpoint-400/trainer_state.json
+runs/*/final/
+runs/*/final_merged/
+
+# Local notes, not part of the submission.
+claude.md
+REPORT_BRIEF.md

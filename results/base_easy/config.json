@@ -1,0 +1,25 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B",
+  "backend": "auto",
+  "dtype": "bfloat16",
+  "batch_size": 32,
+  "out": "results/base_easy",
+  "seed": 0,
+  "ops": [
+    2,
+    3,
+    4
+  ],
+  "n_per_level": 100,
+  "leaf_max": 20,
+  "mul_cap": 9,
+  "max_value": 999,
+  "shots": [
+    3
+  ],
+  "max_tokens": 400,
+  "no_probes": false,
+  "probe_shots": null,
+  "n_probe": 200,
+  "probes_from": null
+}

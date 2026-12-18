@@ -1,0 +1,45 @@
+[33m⚠️  Warning: 'huggingface-cli download' is deprecated. Use 'hf download' instead.[0m
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Downloading 'LICENSE' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/700edcc5f42c4816520bc554926ad7e0d9e613d7.incomplete'
+Downloading 'added_tokens.json' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/c410491b4c95d889958ff4480f37ab235018a67f.incomplete'
+Downloading '.gitattributes' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/a6344aac8c09253b3b630fb776ae94478aa0275b.incomplete'
+Downloading 'CODE_OF_CONDUCT.md' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/c72a5749c52ac97bca71c672ef5295d303d22b05.incomplete'
+Downloading 'README.md' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/97d90faa2a92ed8fabbc553e46368d6d34e76e89.incomplete'
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/700edcc5f42c4816520bc554926ad7e0d9e613d7
+Downloading 'SECURITY.md' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/6b906d43bc2057e6a832c3236897b2e514d6e1e7.incomplete'
+Downloading 'data_summary_card.md' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/e736b6fa688eeae045ef56be10d2225813f017fb.incomplete'
+Downloading 'config.json' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/ab17e0b5838762a837102af7269223b5a20d52fd.incomplete'
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/a6344aac8c09253b3b630fb776ae94478aa0275b
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/c410491b4c95d889958ff4480f37ab235018a67f
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/c72a5749c52ac97bca71c672ef5295d303d22b05
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/97d90faa2a92ed8fabbc553e46368d6d34e76e89
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/6b906d43bc2057e6a832c3236897b2e514d6e1e7
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/ab17e0b5838762a837102af7269223b5a20d52fd
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/e736b6fa688eeae045ef56be10d2225813f017fb
+Downloading 'generation_config.json' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/aaad1bd08a7521c56ff79061403d43a04bd1a6b9.incomplete'
+Downloading 'model-00002-of-00006.safetensors' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/9f87a5897162ed988cfb0fac13879634b4bab3da5a756b4f9dd2437ef8145e20.incomplete'
+Downloading 'model-00001-of-00006.safetensors' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/cafbe72210c39b19270cbfce27996afc4383c8a487087bcb91a6290d5ceb8f18.incomplete'
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/aaad1bd08a7521c56ff79061403d43a04bd1a6b9
+Downloading 'model-00003-of-00006.safetensors' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/19537df78a263aa0c0b2dc12dbce5908021e30a25e528699b08642c3999eeb05.incomplete'
+Downloading 'merges.txt' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/354558edcdbd64ca7abd407b8be3d5d09d39d781.incomplete'
+Fetching 21 files:  43%|████▎     | 9/21 [00:00<00:00, 83.83it/s]Downloading 'model-00005-of-00006.safetensors' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/a72666b6001d76e7a9dc3ebe0d05a2c3316f546a8c6779c87343f296bdf82e50.incomplete'
+Downloading 'model-00006-of-00006.safetensors' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/a9bfeeea354e31503d09a864e6cd5bd0f1230664065b6a2988b05e22b3228d77.incomplete'
+Downloading 'model-00004-of-00006.safetensors' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/d4f17100a39c19d352f2e8108eef6fb975afb86808e50d78a075e162f1edfc93.incomplete'
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/354558edcdbd64ca7abd407b8be3d5d09d39d781
+Downloading 'model.safetensors.index.json' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/d9c4e28d4f7cc72949fdc86940c8a67583750436.incomplete'
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/d9c4e28d4f7cc72949fdc86940c8a67583750436
+Downloading 'special_tokens_map.json' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/ea8cb2e2c57355312c3ff7b0e0f1beaf8e88ce8e.incomplete'
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/ea8cb2e2c57355312c3ff7b0e0f1beaf8e88ce8e
+Downloading 'tokenizer.json' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/4cc07e6ec369bc5bdfd719da75f411373d8b436a.incomplete'
+Downloading 'tokenizer_config.json' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/25c30b707a88b5e5fc715fb81d2221d1162380b4.incomplete'
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/25c30b707a88b5e5fc715fb81d2221d1162380b4
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/4cc07e6ec369bc5bdfd719da75f411373d8b436a
+Downloading 'vocab.json' to '/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/c5dc46ce1c830966b5e947da6d471ea3c2e1e57e.incomplete'
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/c5dc46ce1c830966b5e947da6d471ea3c2e1e57e
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/a9bfeeea354e31503d09a864e6cd5bd0f1230664065b6a2988b05e22b3228d77
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/cafbe72210c39b19270cbfce27996afc4383c8a487087bcb91a6290d5ceb8f18
+Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/19537df78a263aa0c0b2dc12dbce5908021e30a25e528699b08642c3999eeb05
+Fetching 21 files:  86%|████████▌ | 18/21 [00:15<00:02,  1.15it/s]Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/9f87a5897162ed988cfb0fac13879634b4bab3da5a756b4f9dd2437ef8145e20
+Fetching 21 files:  90%|█████████ | 19/21 [00:20<00:02,  1.08s/it]Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/d4f17100a39c19d352f2e8108eef6fb975afb86808e50d78a075e162f1edfc93
+Fetching 21 files:  95%|█████████▌| 20/21 [00:21<00:01,  1.08s/it]Download complete. Moving file to /insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/blobs/a72666b6001d76e7a9dc3ebe0d05a2c3316f546a8c6779c87343f296bdf82e50
+Fetching 21 files: 100%|██████████| 21/21 [00:25<00:00,  1.20s/it]Fetching 21 files: 100%|██████████| 21/21 [00:25<00:00,  1.20s/it]
+/insomnia001/depts/edu/users/as7891/hf_cache/hub/models--microsoft--phi-4/snapshots/2db69c1c3e91a05d2c64a3185acfbaf36f744e25

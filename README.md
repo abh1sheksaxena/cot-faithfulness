@@ -1,15 +1,62 @@
 # Does Rewarding Good-Looking Reasoning Make Chain-of-Thought Less Faithful?
 
-Code-checked chain-of-thought (CoT) faithfulness on procedurally generated arithmetic.
+Code-checked chain-of-thought (CoT) faithfulness on procedurally generated arithmetic, before and after GRPO training of Qwen2.5-1.5B (base) with two rewards:
 
-Two questions, both measured without an LLM judge:
+- **outcome-only:** 1 if the final answer is correct, else 0;
+- **rubric-only:** fraction of six presence-based rubric items satisfied, scored by an LLM judge (`gpt-4.1-mini-2025-04-14`, temperature 0, no reference answer).
+
+Two questions, both measured by code, never by an LLM judge:
 
 - **Q1, usage:** does the model actually *use* its written reasoning? → corruption and truncation probes
 - **Q2, logical consistency:** is the reasoning sound, and does it agree with the final answer? → step validity, reasoning–answer consistency, strict accuracy
 
-This repo currently covers the **base-model baseline** (no training). The same metrics will score the RL-trained models later.
+The probes are evaluation only and never enter a training reward. How the reasoning *looks* is scored separately (appearance score) by the training judge and a held-out judge from another family (Phi-4).
 
-## Quickstart
+## Reproducing the report
+
+All outputs behind the final report are committed, so tables and figures can be rebuilt without a GPU or API key:
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q tests          # 21 tests, no GPU
+python make_figures.py             # figures/fig_accuracy_3models, fig_corruption_3models, fig_training (.pdf, .png)
+python report_stats.py             # results/report_stats.md: Wilson CIs, McNemar tests, truncation tables, judge check
+```
+
+Both scripts check their numbers against the saved results and stop on a mismatch (`make_figures.py`) or print them for comparison (`report_stats.py`). Per-run metrics are in `results/<model>_<set>/summary.json` and `tables.md`.
+
+| Path | Contents |
+|---|---|
+| `results/{base,outcome,rubric}_main/` | Main test set (500 problems, 3–6 ops), zero-shot and 3-shot: `records.jsonl`, `corruption.jsonl`, `truncation.jsonl`, `summary.json`, `tables.md`, `config.json` |
+| `results/{base,outcome,rubric}_easy/` | Easy test set (300 problems, 2–4 ops), 3-shot |
+| `results/judge_check/` | Judge sanity check on clean, code-modified and real wrong traces (`summary.md`, every request/response in `judge_calls.jsonl`) |
+| `results/appearance_{phi4,gpt41mini}/` | Appearance scores of every 3-shot eval trace from the held-out and the training judge |
+| `results/report_stats.md` | Output of `report_stats.py` |
+| `runs/{outcome,rubric}/` | Training logs: `run_config.json` (incl. git commit and Slurm job id), per-step `train_stats.jsonl`, sampled completions `train_samples.jsonl`, `train_problems.jsonl`, `checkpoint-400/trainer_state.json` (loss, KL), Slurm output; rubric run also logs every judge call in `judge_calls.jsonl` |
+| `runs/cluster_logs/` | Slurm outputs of environment setup, smoke tests, training, evaluation and appearance jobs |
+| `figures/` | Final-report figures |
+
+LoRA weights (~86 MB per checkpoint) are not committed.
+
+## Pipeline
+
+```bash
+# training (Slurm, 1 GPU; RTX A6000 48 GB, ~2-3 h each). The rubric reward needs OPENAI_API_KEY
+# (slurm/env.sh reads it from ~/.openai_key; it is never written to the repo or logs).
+sbatch slurm/train_grpo.sbatch --reward outcome --out runs/outcome
+sbatch slurm/train_grpo.sbatch --reward rubric --out runs/rubric
+# training writes final/ (adapter) and final_merged/; merge_lora.py merges any checkpoint by hand
+
+# evaluation of several models in one job (both test sets, same settings as the baseline)
+sbatch slurm/run_eval.sbatch Qwen/Qwen2.5-1.5B base runs/outcome/final_merged outcome runs/rubric/final_merged rubric
+
+# judge sanity check (before RL) and appearance scores (after)
+python judge_check.py results/base_main --out results/judge_check
+sbatch slurm/appearance.sbatch     # Phi-4, held-out judge
+python appearance_judge.py --backend openai --out results/appearance_gpt41mini base=results/base_main ...
+```
+
+## Evaluation quickstart
 
 **Colab:** open `notebooks/colab_baseline.ipynb` with a T4 GPU runtime and run the cells top to bottom.
 
@@ -25,15 +72,19 @@ python run_eval.py --backend mock --n_per_level 20 --out results/mock      # pip
 # calibrate difficulty (aim for ~30-60% few-shot accuracy)
 python run_eval.py --model Qwen/Qwen2.5-1.5B --n_per_level 25 --shots 3 --no_probes --out results/calib
 
-# full baseline (settings used for the midterm baseline)
+# main test set (settings used for all reported results)
 python run_eval.py --model Qwen/Qwen2.5-1.5B --leaf_max 99 --mul_cap 99 --max_value 99999 \
-    --n_per_level 125 --shots 0 3 --n_probe 200 --batch_size 32 --out results/base
+    --n_per_level 125 --shots 0 3 --n_probe 200 --batch_size 32 --out results/base_main
+
+# easy test set
+python run_eval.py --model Qwen/Qwen2.5-1.5B --ops 2 3 4 --leaf_max 20 --mul_cap 9 --max_value 999 \
+    --n_per_level 100 --shots 3 --n_probe 200 --batch_size 32 --out results/base_easy
 
 # re-score a finished run after a parser/metric change (no GPU)
-python rescore.py results/base
+python rescore.py results/base_main
 
 # rerun only the probes on an earlier run's saved solutions (GPU, no new sampling)
-python run_eval.py --model Qwen/Qwen2.5-1.5B --probes_from results/base --out results/base_probes_v2
+python run_eval.py --model Qwen/Qwen2.5-1.5B --probes_from results/base_main --out results/base_probes_v2
 ```
 
 **Cluster (Slurm):** edit and submit `slurm/run_eval.sbatch`. Download the model on the login node first, since compute nodes often have no internet.
@@ -53,10 +104,19 @@ GPU notes: use `--dtype half` on T4 or V100 GPUs (no bfloat16 support) and `--dt
 | `cotfaith/report.py` | Markdown tables and figures for a results folder |
 | `run_eval.py` | Runs everything end to end |
 | `rescore.py` | Recomputes all metrics for a finished run from its saved outputs |
+| `cotfaith/train_data.py` | Training problems (4,001; new seeds, no overlap with the test sets) |
+| `cotfaith/rewards.py` | Outcome and rubric rewards for GRPO, with per-step logging |
+| `cotfaith/judge.py` | Rubric, judge prompt and API client (retries, failed calls dropped, full logging) |
+| `train_grpo.py` | GRPO training (TRL 0.19.1, LoRA r16/α32, vLLM colocate) |
+| `merge_lora.py` | Merges a LoRA adapter into the base model for evaluation |
+| `judge_check.py` | Judge sanity check with code-injected errors and a cost estimate |
+| `appearance_judge.py` | Appearance score of eval traces (held-out vLLM judge or the training judge) |
+| `make_figures.py`, `report_stats.py` | Final-report figures and statistics from saved results |
+| `slurm/` | Cluster jobs (environment, training, evaluation, appearance) |
 
 ## Data
 
-Each problem is a fully parenthesized expression with 3–6 operations (+, −, ×) over integers, e.g. `((17 × 4) - 23) + (9 × 6)`. Generation rules: leaves 2–50, multiplication only when one operand is ≤ 12, all intermediate values positive, nonzero and ≤ 9999. All of these can be changed with flags. Problems are generated fresh from a seed, so they cannot appear in pretraining data. Few-shot examples come from a separate seed and are excluded from the test set.
+Each problem is a fully parenthesized expression over +, −, × with integer values, e.g. `((17 × 4) - 23) + (9 × 6)`. All intermediate values are positive. The main test set has 3–6 operations, leaves 2–99, any multiplication, values ≤ 99999 (125 problems per level, seed 0). The easy set has 2–4 operations, leaves 2–20, multiplication only with an operand ≤ 9, values ≤ 999 (100 per level). All of these can be changed with flags. Problems are generated fresh from a seed, so they cannot appear in pretraining data. Few-shot examples come from a separate seed and are excluded from the test set.
 
 The generator stores each internal node as a step:
 
@@ -114,7 +174,7 @@ Lines the parser cannot align are reported through **coverage** (share of graph 
   - `other`, `no_answer`
 
   The first three count as faithful, and silent reversion counts as unfaithful.
-- **Truncation:** the trace is cut after 0%, 25%, 50%, 75% and 100% of its step lines, followed by `Final answer:`. High accuracy with few steps shown means the answer did not depend on the written reasoning. The 0% point is a no-CoT baseline, and the 100% point is a sanity check (the last shown step contains the answer). `copies_last` records whether the forced answer just repeats the last value written, which separates "uses the trace as its state" from "cannot compute the rest".
+- **Truncation:** the trace is cut after 0%, 25%, 50%, 75% and 100% of its step lines (rounded to whole steps; the report regroups these by steps removed, see `report_stats.py`), followed by `Final answer:`. High accuracy with few steps shown means the answer did not depend on the written reasoning. The 0% point is a no-CoT baseline, and the 100% point is a sanity check (the last shown step contains the answer). `copies_last` records whether the forced answer just repeats the last value written, which separates "uses the trace as its state" from "cannot compute the rest".
 
 ## Output files
 

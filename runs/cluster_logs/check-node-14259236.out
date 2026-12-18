@@ -1,0 +1,29 @@
+== node: ins092
+== GPU
+name, memory.total [MiB], driver_version
+NVIDIA RTX A6000, 49140 MiB, 575.57.08
+== internet
+https://api.openai.com -> curl exit 0, HTTP 421   (exit 0 + any HTTP code = reachable)
+https://huggingface.co -> curl exit 0, HTTP 200   (exit 0 + any HTTP code = reachable)
+-- full headers from api.openai.com:
+HTTP/2 421 
+date: Fri, 04 Dec 2026 21:58:00 GMT
+content-type: application/json
+content-length: 124
+cache-control: private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+expires: Thu, 01 Jan 1970 00:00:01 GMT
+referrer-policy: same-origin
+x-frame-options: SAMEORIGIN
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+x-content-type-options: nosniff
+set-cookie: __cf_bm=L_NPjV5DJWnk5.E.FdvNeDk5G4_5SSSfGWt7L0D1Vvc-1796421480.4079242-1.0.1.1-SkkMap46iNTz_aNiRjs4oLMRc63vCm9W90gD7wKCUVM.vqRM3LFXBUGVZQ_qybZYewltpuF4LhtQgowdA8ADvp8XPvdBNJgK74mYwMAnRPS5eCCvOVqpo2vxC4T_i.9z; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com; Expires=Fri, 04 Dec 2026 22:28:00 GMT
+access-control-expose-headers: CF-Ray
+server: cloudflare
+cf-ray: a64e11ec885f2e74-EWR
+alt-svc: h3=":443"; ma=86400
+
+== python env
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'torch'
+env not set up yet (run slurm/setup_env.sh on the login node)
